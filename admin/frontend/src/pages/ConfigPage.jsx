@@ -19,14 +19,16 @@ export default function ConfigPage() {
   const [form,         setForm]         = useState({});
   const [saving,       setSaving]       = useState(false);
   const [loading,      setLoading]      = useState(true);
-  const [uploadingImg, setUploadingImg] = useState(false);
+  const [uploadingImg,       setUploadingImg]       = useState(false);
+  const [uploadingLogoSquare, setUploadingLogoSquare] = useState(false);
   const [uploadingVid, setUploadingVid] = useState(false);
   const [vidProgress,  setVidProgress]  = useState('');
   const [uploadingSocial, setUploadingSocial] = useState({});
 
-  const videoInputRef = useRef();
-  const logoInputRef  = useRef();
-  const socialRefs    = useRef({});
+  const videoInputRef      = useRef();
+  const logoInputRef       = useRef();
+  const logoSquareInputRef = useRef();
+  const socialRefs         = useRef({});
 
   useEffect(() => {
     getConfig('main')
@@ -96,11 +98,27 @@ export default function ConfigPage() {
     try {
       const { url } = await uploadFile(file, 'image');
       setForm(prev => ({ ...prev, logoUrl: url }));
-      toast('Logo subido. Guardá los cambios para aplicarlo.', 'success');
+      toast('Logo horizontal subido. Guardá los cambios para aplicarlo.', 'success');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
       setUploadingImg(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleLogoSquareUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingLogoSquare(true);
+    try {
+      const { url } = await uploadFile(file, 'image');
+      setForm(prev => ({ ...prev, logoSquareUrl: url }));
+      toast('Logo cuadrado subido. Guardá los cambios para aplicarlo.', 'success');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      setUploadingLogoSquare(false);
       e.target.value = '';
     }
   };
@@ -172,47 +190,63 @@ export default function ConfigPage() {
         </div>
       </div>
 
-      {/* ── Logo ────────────────────────────────────── */}
+      {/* ── Logos ───────────────────────────────────── */}
       <div className="card upload-card">
-        <h3 className="upload-card-title">🖼️ Logo del sitio</h3>
+        <h3 className="upload-card-title">🖼️ Logos del sitio</h3>
+        <p style={{ fontSize: 13, color: 'var(--muted)', marginBottom: 16 }}>
+          El logo <strong>horizontal</strong> se muestra en el navbar desktop. El logo <strong>cuadrado</strong> se muestra en móvil y como favicon alternativo.
+        </p>
 
-        {form.logoUrl && (
-          <div className="media-preview">
-            <img
-              src={form.logoUrl}
-              alt="Logo"
-              style={{ maxHeight: 80, objectFit: 'contain' }}
-              onError={e => e.target.style.display = 'none'}
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+
+          {/* Logo horizontal */}
+          <div>
+            <p style={{ fontWeight: 600, fontSize: 13, marginBottom: 10 }}>📐 Logo horizontal (navbar desktop)</p>
+            <div className="media-preview" style={{ background: '#1a1a1a', borderRadius: 8, padding: 12, minHeight: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
+              {form.logoUrl
+                ? <img src={form.logoUrl} alt="Logo horizontal" style={{ maxHeight: 60, maxWidth: '100%', objectFit: 'contain' }} onError={e => e.target.style.display = 'none'} />
+                : <span style={{ color: '#666', fontSize: 12 }}>Sin logo horizontal</span>
+              }
+            </div>
+            <div className="upload-row" style={{ marginBottom: 8 }}>
+              <input ref={logoInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style={{ display: 'none' }} onChange={handleLogoUpload} />
+              <button className="btn-upload" onClick={() => logoInputRef.current.click()} disabled={uploadingImg}>
+                {uploadingImg ? '⏳ Subiendo...' : '📤 Subir'}
+              </button>
+              <span className="upload-hint">PNG, SVG, WebP</span>
+            </div>
+            <input
+              value={form.logoUrl || ''}
+              onChange={e => setForm({ ...form, logoUrl: e.target.value })}
+              placeholder="https://... URL del logo horizontal"
+              style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13 }}
             />
-            <p className="media-url">{form.logoUrl}</p>
           </div>
-        )}
 
-        <div className="upload-row">
-          <input
-            ref={logoInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            style={{ display: 'none' }}
-            onChange={handleLogoUpload}
-          />
-          <button
-            className="btn-upload"
-            onClick={() => logoInputRef.current.click()}
-            disabled={uploadingImg}
-          >
-            {uploadingImg ? '⏳ Subiendo...' : '📤 Subir logo'}
-          </button>
-          <span className="upload-hint">JPG, PNG, WebP · máx 5 MB</span>
-        </div>
+          {/* Logo cuadrado */}
+          <div>
+            <p style={{ fontWeight: 600, fontSize: 13, marginBottom: 10 }}>⬜ Logo cuadrado (móvil / ícono)</p>
+            <div className="media-preview" style={{ background: '#1a1a1a', borderRadius: 8, padding: 12, minHeight: 80, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 10 }}>
+              {form.logoSquareUrl
+                ? <img src={form.logoSquareUrl} alt="Logo cuadrado" style={{ maxHeight: 70, maxWidth: '100%', objectFit: 'contain' }} onError={e => e.target.style.display = 'none'} />
+                : <span style={{ color: '#666', fontSize: 12 }}>Sin logo cuadrado</span>
+              }
+            </div>
+            <div className="upload-row" style={{ marginBottom: 8 }}>
+              <input ref={logoSquareInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" style={{ display: 'none' }} onChange={handleLogoSquareUpload} />
+              <button className="btn-upload" onClick={() => logoSquareInputRef.current.click()} disabled={uploadingLogoSquare}>
+                {uploadingLogoSquare ? '⏳ Subiendo...' : '📤 Subir'}
+              </button>
+              <span className="upload-hint">PNG, SVG, WebP</span>
+            </div>
+            <input
+              value={form.logoSquareUrl || ''}
+              onChange={e => setForm({ ...form, logoSquareUrl: e.target.value })}
+              placeholder="https://... URL del logo cuadrado"
+              style={{ width: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid var(--border)', fontSize: 13 }}
+            />
+          </div>
 
-        <div className="field" style={{ marginTop: 12 }}>
-          <label>O pegá la URL del logo</label>
-          <input
-            value={form.logoUrl || ''}
-            onChange={e => setForm({ ...form, logoUrl: e.target.value })}
-            placeholder="https://... o /images/logo.png"
-          />
         </div>
       </div>
 

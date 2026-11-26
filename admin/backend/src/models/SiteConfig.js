@@ -6,6 +6,7 @@ const siteConfigSchema = new Schema(
     siteId:          { type: String, default: 'explore', index: true },
     siteName:        { type: String, default: '' },
     logoUrl:         { type: String, default: '' },
+    logoSquareUrl:   { type: String, default: '' },
     faviconUrl:      { type: String, default: '' },
     videoUrl:        { type: String, default: '' },
     whatsappUrl:     { type: String, default: '' },

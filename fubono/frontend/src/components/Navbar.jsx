@@ -45,8 +45,22 @@ export default function Navbar() {
       <div className="navbar-inner">
 
         <a href="#inicio" className="navbar-logo">
+          {/* Logo horizontal → desktop | Logo cuadrado → móvil (hamburger abierto) */}
           {config?.logoUrl
-            ? <img src={getImageUrl(config.logoUrl)} alt={config?.siteName || 'Logo'} />
+            ? <>
+                <img
+                  className="navbar-logo-horizontal"
+                  src={getImageUrl(config.logoUrl)}
+                  alt={config?.siteName || 'Logo'}
+                />
+                {config?.logoSquareUrl && (
+                  <img
+                    className="navbar-logo-square"
+                    src={getImageUrl(config.logoSquareUrl)}
+                    alt={config?.siteName || 'Logo'}
+                  />
+                )}
+              </>
             : <span className="navbar-brand">{config?.siteName || 'Fundación Bosque Nuboso de Occidente'}</span>
           }
         </a>

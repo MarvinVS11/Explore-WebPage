@@ -239,6 +239,20 @@ p {
   object-fit: contain;
 }
 
+/* Logo horizontal: visible en desktop, oculto en móvil */
+.navbar-logo-horizontal {
+  display: block;
+}
+/* Logo cuadrado: oculto en desktop, visible en móvil */
+.navbar-logo-square {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .navbar-logo-horizontal { display: none; }
+  .navbar-logo-square     { display: block; height: 36px; }
+}
+
 /* Logo blanco cuando es transparente, oscuro cuando scrolled */
 .navbar-brand {
   display:       block;
